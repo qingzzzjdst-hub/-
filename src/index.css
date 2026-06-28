@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "ZCOOL KuaiLe", ui-sans-serif, system-ui, sans-serif;
+  --color-aether-green: #113f1e;
+  --color-aether-bg: #fcfbf7;
+  --color-aether-yellow: #fde84d;
+  --color-aether-orange: #ff4d00;
+  --color-aether-light: #fdfdf9;
+}
