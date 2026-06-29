@@ -1,5 +1,12 @@
 export type LocationStatus = '待确认' | '已归档' | '识别失败';
 
+export interface Plan {
+  id: string;
+  date: string;
+  locationIds: string[];
+  status: 'upcoming' | 'archived';
+}
+
 export interface Location {
   id: string;
   name: string;
@@ -15,6 +22,9 @@ export interface Location {
   lng: number;
   tags: string[];
   createdAt: string;
+  visited?: boolean;
 }
 
-export type ViewState = 'import' | 'library' | 'map' | 'profile';
+export type Language = 'zh' | 'en';
+
+export type ViewState = 'import' | 'library' | 'map' | 'profile' | 'plan-library';

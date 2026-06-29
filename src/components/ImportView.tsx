@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Location } from '../types';
-import { Upload, Link2, Edit3, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Location, Language } from '../types';
+import { Upload, Link2, Edit3, Loader2, X } from 'lucide-react';
 
-export function ImportView({ onAdd }: { onAdd: (loc: Location) => void }) {
+export function ImportView({ onAdd, language }: { onAdd: (loc: Location) => void, language: Language }) {
   const [link, setLink] = useState('');
   const [isParsing, setIsParsing] = useState(false);
 
@@ -10,6 +10,38 @@ export function ImportView({ onAdd }: { onAdd: (loc: Location) => void }) {
 
   const [showScreenshotSuccess, setShowScreenshotSuccess] = useState(false);
   const [showLinkSuccess, setShowLinkSuccess] = useState(false);
+  
+  const [showManualForm, setShowManualForm] = useState(false);
+  const [manualForm, setManualForm] = useState({
+    name: '',
+    city: '',
+    address: '',
+    type: '',
+    reason: '',
+  });
+
+  const handleManualSubmit = () => {
+    if (!manualForm.name || !manualForm.city) return;
+    
+    const newLoc: Location = {
+      id: Math.random().toString(36).substring(7),
+      name: manualForm.name,
+      country: language === 'zh' ? '中国' : 'China',
+      city: manualForm.city,
+      address: manualForm.address,
+      type: manualForm.type || '未分类',
+      reason: manualForm.reason,
+      source: '手动录入',
+      status: '待确认',
+      lat: 31.2200 + (Math.random() - 0.5) * 0.05,
+      lng: 121.4500 + (Math.random() - 0.5) * 0.05,
+      tags: [],
+      createdAt: new Date().toISOString(),
+    };
+    onAdd(newLoc);
+    setShowManualForm(false);
+    setManualForm({ name: '', city: '', address: '', type: '', reason: '' });
+  };
 
   const handleScreenshotUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -90,50 +122,52 @@ export function ImportView({ onAdd }: { onAdd: (loc: Location) => void }) {
   };
 
   return (
-    <div className="flex-1 flex flex-col p-6 overflow-y-auto">
+    <div className="flex-1 flex flex-col p-6 pb-32 overflow-y-auto">
       <div className="mb-6">
-        <h2 className="text-4xl font-black leading-none uppercase text-aether-green">Import<br/>Location 导入位置</h2>
+        <h2 className="text-[36px] font-medium leading-tight text-soft-text">
+          {language === 'zh' ? '地点收藏' : 'Save Location'}
+        </h2>
       </div>
 
       <div className="space-y-6">
         {/* Link Import */}
-        <div className="border-[3px] border-aether-green rounded-2xl p-5 bg-aether-light shadow-[4px_4px_0_0_#113f1e]">
-          <div className="flex items-center gap-2 mb-4 text-aether-green">
-            <Link2 size={20} />
-            <h3 className="font-black uppercase tracking-wider">小红书链接提取</h3>
+        <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-none">
+          <div className="flex items-center gap-2 mb-2 text-soft-text">
+            <Link2 size={20} className="text-soft-text" />
+            <h3 className="font-bold">{language === 'zh' ? '链接导入' : 'Import via Link'}</h3>
           </div>
-          <p className="text-xs text-[#5e81ac] font-bold mb-4">自动识别链接中的地点、地址、推荐理由</p>
+          <p className="text-xs text-soft-text-light font-semibold mb-4">{language === 'zh' ? '自动从小红书笔记中提取位置信息。' : 'Auto-extract from Xiaohongshu notes.'}</p>
           <div className="flex flex-col gap-3">
             <input 
               type="text" 
-              placeholder="粘贴小红书笔记链接..." 
+              placeholder={language === 'zh' ? "在此处粘贴链接..." : "Paste link here..."}
               value={link}
               onChange={(e) => setLink(e.target.value)}
-              className="w-full border-[3px] border-aether-green rounded-xl p-3 font-mono text-sm outline-none focus:bg-aether-yellow/20 text-aether-green"
+              className="w-full bg-soft-bg border border-soft-accent/30 rounded-[16px] p-4 text-sm font-medium outline-none text-soft-text placeholder:text-soft-text-light"
             />
             <button 
               onClick={handleLinkImport}
               disabled={isParsing || !link}
-              className="w-full bg-aether-green text-aether-light font-black uppercase tracking-widest py-3 rounded-xl border-[3px] border-aether-green hover:bg-aether-yellow hover:text-aether-green transition-colors disabled:opacity-50 disabled:hover:bg-aether-green disabled:hover:text-aether-light flex justify-center items-center gap-2"
+              className="w-full bg-soft-text text-white font-bold py-4 rounded-[16px] shadow-sm hover:shadow-md hover:opacity-90 transition-all disabled:opacity-50 flex justify-center items-center gap-2"
             >
               {isParsing ? <Loader2 size={18} className="animate-spin" /> : null}
-              {isParsing ? '解析中...' : '解析链接'}
+              {isParsing ? (language === 'zh' ? '解析中...' : 'Parsing...') : (language === 'zh' ? '开始解析' : 'Start Parsing')}
             </button>
             {showLinkSuccess && (
-              <div className="bg-aether-yellow border-[2px] border-aether-green rounded-lg p-2 text-center text-xs font-black uppercase tracking-widest text-aether-green animate-in fade-in slide-in-from-top-2">
-                已解析完成，请在待确认列表查看
+              <div className="bg-soft-bg text-soft-text rounded-lg p-2 text-center text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                {language === 'zh' ? '解析成功！已添加至待确认列表。' : 'Successfully parsed! Added to pending list.'}
               </div>
             )}
           </div>
         </div>
 
         {/* Screenshot Import */}
-        <div className="border-[3px] border-aether-green rounded-2xl p-5 bg-aether-light relative shadow-[4px_4px_0_0_#113f1e]">
-          <div className="flex items-center gap-2 mb-4 text-aether-green">
-            <Upload size={20} />
-            <h3 className="font-black uppercase tracking-wider">截图/图片识别</h3>
+        <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-none relative">
+          <div className="flex items-center gap-2 mb-2 text-soft-text">
+            <Upload size={20} className="text-soft-text" />
+            <h3 className="font-bold">{language === 'zh' ? '图片 / 截图' : 'Image / Screenshot'}</h3>
           </div>
-          <p className="text-xs text-[#5e81ac] font-bold mb-4">OCR自动提取截图内的地点与地址信息 (Demo)</p>
+          <p className="text-xs text-soft-text-light font-semibold mb-4">{language === 'zh' ? 'OCR 自动提取位置信息。' : 'OCR auto-extract location info.'}</p>
           <div className="relative">
             <input 
               type="file" 
@@ -144,31 +178,114 @@ export function ImportView({ onAdd }: { onAdd: (loc: Location) => void }) {
             />
             <button 
               disabled={isUploading}
-              className="w-full bg-aether-light text-aether-green font-black uppercase tracking-widest py-3 border-[3px] border-aether-green rounded-xl hover:bg-aether-green hover:text-aether-light transition-colors border-dashed disabled:opacity-50 flex items-center justify-center gap-2 relative z-0"
+              className="w-full bg-soft-bg text-soft-text font-bold py-4 rounded-[16px] border-2 border-dashed border-soft-accent hover:border-soft-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2 relative z-0"
             >
               {isUploading ? <Loader2 size={18} className="animate-spin" /> : null}
-              {isUploading ? '识别中...' : '上传截图'}
+              {isUploading ? (language === 'zh' ? '提取中...' : 'Extracting...') : (language === 'zh' ? '上传图片' : 'Upload Image')}
             </button>
           </div>
           {showScreenshotSuccess && (
-            <div className="mt-3 bg-aether-yellow border-[2px] border-aether-green rounded-lg p-2 text-center text-xs font-black uppercase tracking-widest text-aether-green animate-in fade-in slide-in-from-top-2">
-              已识别完成，请在待确认列表查看
+            <div className="mt-3 bg-soft-bg text-soft-text rounded-lg p-2 text-center text-xs font-bold animate-in fade-in slide-in-from-top-2">
+              {language === 'zh' ? '提取成功！已添加至待确认列表。' : 'Successfully extracted! Added to pending list.'}
             </div>
           )}
         </div>
 
         {/* Manual Import */}
-        <div className="border-[3px] border-aether-green rounded-2xl p-5 bg-aether-light shadow-[4px_4px_0_0_#113f1e]">
-          <div className="flex items-center gap-2 mb-4 text-aether-green">
-            <Edit3 size={20} />
-            <h3 className="font-black uppercase tracking-wider">手动添加</h3>
+        <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border-none">
+          <div className="flex items-center gap-2 mb-2 text-soft-text">
+            <Edit3 size={20} className="text-soft-text-light" />
+            <h3 className="font-bold">{language === 'zh' ? '手动录入' : 'Manual Entry'}</h3>
           </div>
-          <p className="text-xs text-[#5e81ac] font-bold mb-4">未找到链接？手动记录一个地点。</p>
-          <button className="w-full bg-aether-light text-aether-green font-black uppercase tracking-widest py-3 rounded-xl border-[3px] border-aether-green hover:bg-aether-green hover:text-aether-light transition-colors">
-            录入信息
+          <p className="text-xs text-soft-text-light font-semibold mb-4">{language === 'zh' ? '手动添加没有链接的位置。' : 'Add a location manually without a link.'}</p>
+          <button 
+            onClick={() => setShowManualForm(true)}
+            className="w-full bg-soft-green text-white font-bold py-4 rounded-[16px] hover:opacity-90 transition-colors shadow-sm"
+          >
+            {language === 'zh' ? '输入详情' : 'Enter Details'}
           </button>
         </div>
       </div>
+
+      {/* Manual Entry Modal */}
+      {showManualForm && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-in fade-in">
+          <div className="bg-white rounded-[32px] w-full max-w-md p-6 shadow-2xl relative">
+            <button 
+              onClick={() => setShowManualForm(false)}
+              className="absolute top-6 right-6 text-soft-text-light hover:text-soft-text transition-colors"
+            >
+              <X size={24} />
+            </button>
+            
+            <h2 className="text-2xl font-bold text-soft-text mb-6">
+              {language === 'zh' ? '手动录入' : 'Manual Entry'}
+            </h2>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-soft-text-light mb-1">{language === 'zh' ? '名称 *' : 'Name *'}</label>
+                <input 
+                  type="text" 
+                  value={manualForm.name}
+                  onChange={e => setManualForm({...manualForm, name: e.target.value})}
+                  className="w-full bg-soft-bg border border-soft-accent/30 rounded-[12px] p-3 text-sm font-medium outline-none text-soft-text"
+                  placeholder={language === 'zh' ? '例如: 复古咖啡馆' : 'e.g. Retro Cafe'}
+                />
+              </div>
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <label className="block text-xs font-bold text-soft-text-light mb-1">{language === 'zh' ? '城市 *' : 'City *'}</label>
+                  <input 
+                    type="text" 
+                    value={manualForm.city}
+                    onChange={e => setManualForm({...manualForm, city: e.target.value})}
+                    className="w-full bg-soft-bg border border-soft-accent/30 rounded-[12px] p-3 text-sm font-medium outline-none text-soft-text"
+                    placeholder={language === 'zh' ? '例如: 上海' : 'e.g. Shanghai'}
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="block text-xs font-bold text-soft-text-light mb-1">{language === 'zh' ? '类别' : 'Type'}</label>
+                  <input 
+                    type="text" 
+                    value={manualForm.type}
+                    onChange={e => setManualForm({...manualForm, type: e.target.value})}
+                    className="w-full bg-soft-bg border border-soft-accent/30 rounded-[12px] p-3 text-sm font-medium outline-none text-soft-text"
+                    placeholder={language === 'zh' ? '例如: 咖啡' : 'e.g. Cafe'}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-soft-text-light mb-1">{language === 'zh' ? '地址' : 'Address'}</label>
+                <input 
+                  type="text" 
+                  value={manualForm.address}
+                  onChange={e => setManualForm({...manualForm, address: e.target.value})}
+                  className="w-full bg-soft-bg border border-soft-accent/30 rounded-[12px] p-3 text-sm font-medium outline-none text-soft-text"
+                  placeholder={language === 'zh' ? '详细地址' : 'Detailed address'}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-soft-text-light mb-1">{language === 'zh' ? '推荐理由' : 'Reason'}</label>
+                <textarea 
+                  value={manualForm.reason}
+                  onChange={e => setManualForm({...manualForm, reason: e.target.value})}
+                  className="w-full bg-soft-bg border border-soft-accent/30 rounded-[12px] p-3 text-sm font-medium outline-none text-soft-text min-h-[80px]"
+                  placeholder={language === 'zh' ? '为什么想去这里？' : 'Why do you want to go here?'}
+                />
+              </div>
+              
+              <button 
+                onClick={handleManualSubmit}
+                disabled={!manualForm.name || !manualForm.city}
+                className="w-full mt-2 bg-[#306D29] text-white font-bold py-3.5 rounded-[16px] shadow-sm hover:bg-[#306D29]/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {language === 'zh' ? '确认添加' : 'Confirm Add'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,10 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Nunito", "ZCOOL KuaiLe", ui-sans-serif, system-ui, sans-serif;
-  --color-aether-green: #113f1e;
-  --color-aether-bg: #fcfbf7;
-  --color-aether-yellow: #fde84d;
-  --color-aether-orange: #ff4d00;
-  --color-aether-light: #fdfdf9;
+  --font-sans: "Quicksand", "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-soft-bg: #F9F8F6; /* Off-white 米白色 */
+  --color-soft-card: #ffffff;
+  --color-soft-text: #1a1a1a;
+  --color-soft-text-light: #7A8D91;
+  --color-soft-accent: #f2f5f6;
+  --color-soft-green: #306D29; /* A muted green */
 }
